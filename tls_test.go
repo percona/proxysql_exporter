@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+//nolint:exhaustruct,paralleltest // The cases set only the fields they need, and share the driver-wide TLS configuration.
 package main
 
 import (

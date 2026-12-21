@@ -46,13 +46,16 @@ var (
 	mysqlRuntimeServers          = flag.Bool("collect.runtime_mysql_servers", false, "Collect from runtime_mysql_servers.")
 	memoryMetricsF               = flag.Bool("collect.stats_memory_metrics", false, "Collect memory metrics from stats_memory_metrics.")
 
-	sslCAFileF     = flag.String("mysql.ssl-ca-file", "", "CA file to verify the certificate of ProxySQL with.")
-	sslCertFileF   = flag.String("mysql.ssl-cert-file", "", "Client certificate file to connect to ProxySQL with, together with -mysql.ssl-key-file.")
-	sslKeyFileF    = flag.String("mysql.ssl-key-file", "", "Client key file to connect to ProxySQL with, together with -mysql.ssl-cert-file.")
-	sslSkipVerifyF = flag.Bool("mysql.ssl-skip-verify", false, "Skip verifying the certificate and host name of ProxySQL when connecting with the -mysql.ssl-* files.")
-
 	logLevel = flag.String("log.level", "error", "Only log messages with the given severity or above. Valid levels: [debug, info, warn, error]")
 	logger   = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{})) //nolint:gochecknoglobals,exhaustruct
+)
+
+//nolint:gochecknoglobals // flag.Parse sets the flags, so they are package-level like the ones above.
+var (
+	sslCAFileF     = flag.String("mysql.ssl-ca-file", "", "CA file to verify the certificate of ProxySQL with.")
+	sslCertFileF   = flag.String("mysql.ssl-cert-file", "", "Client certificate file for ProxySQL, with -mysql.ssl-key-file.")
+	sslKeyFileF    = flag.String("mysql.ssl-key-file", "", "Client key file for ProxySQL, with -mysql.ssl-cert-file.")
+	sslSkipVerifyF = flag.Bool("mysql.ssl-skip-verify", false, "Skip verifying the certificate and host name of ProxySQL.")
 )
 
 func main() {

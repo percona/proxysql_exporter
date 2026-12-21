@@ -59,9 +59,9 @@ To connect to ProxySQL with your own CA, client certificate or key, pass their f
 | Name                    | Description                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------- |
 | `mysql.ssl-ca-file`     | CA file to verify the certificate of ProxySQL with.                                      |
-| `mysql.ssl-cert-file`   | Client certificate file to connect to ProxySQL with, together with `mysql.ssl-key-file`. |
-| `mysql.ssl-key-file`    | Client key file to connect to ProxySQL with, together with `mysql.ssl-cert-file`.        |
-| `mysql.ssl-skip-verify` | Skip verifying the certificate and host name of ProxySQL when connecting with the files. |
+| `mysql.ssl-cert-file`   | Client certificate file for ProxySQL, with `mysql.ssl-key-file`.                         |
+| `mysql.ssl-key-file`    | Client key file for ProxySQL, with `mysql.ssl-cert-file`.                                |
+| `mysql.ssl-skip-verify` | Skip verifying the certificate and host name of ProxySQL.                                |
 
 ```bash
 export DATA_SOURCE_NAME='stats:stats@tcp(proxysql.example.com:6032)/'
