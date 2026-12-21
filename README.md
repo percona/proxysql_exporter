@@ -52,6 +52,22 @@ Note, using `stats` user requires ProxySQL 1.2.4 or higher. Otherwise, use `admi
 | `web.ssl-key-file`   | Path to SSL key file.                                                                                                              |
 | `web.telemetry-path` | Path under which to expose metrics. (default "/metrics")                                                                           |
 
+### TLS Flags
+
+To connect to ProxySQL with your own CA, client certificate or key, pass their files. With any of the files, the exporter connects with `tls=custom`, which it builds from them, whatever `tls` the data source name sets.
+
+| Name                    | Description                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `mysql.ssl-ca-file`     | CA file to verify the certificate of ProxySQL with.                                      |
+| `mysql.ssl-cert-file`   | Client certificate file to connect to ProxySQL with, together with `mysql.ssl-key-file`. |
+| `mysql.ssl-key-file`    | Client key file to connect to ProxySQL with, together with `mysql.ssl-cert-file`.        |
+| `mysql.ssl-skip-verify` | Skip verifying the certificate and host name of ProxySQL when connecting with the files. |
+
+```bash
+export DATA_SOURCE_NAME='stats:stats@tcp(proxysql.example.com:6032)/'
+./proxysql_exporter -mysql.ssl-ca-file=ca.pem -mysql.ssl-cert-file=client-cert.pem -mysql.ssl-key-file=client-key.pem
+```
+
 ## Visualizing
 
 There is a Grafana dashboard for ProxySQL available as a part of [PMM](https://www.percona.com/doc/percona-monitoring-and-management/2.x/index.html) project, you can see the demo [here](https://pmmdemo.percona.com/graph/d/proxysql-instance-summary/proxysql-instance-summary).

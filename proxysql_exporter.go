@@ -46,6 +46,11 @@ var (
 	mysqlRuntimeServers          = flag.Bool("collect.runtime_mysql_servers", false, "Collect from runtime_mysql_servers.")
 	memoryMetricsF               = flag.Bool("collect.stats_memory_metrics", false, "Collect memory metrics from stats_memory_metrics.")
 
+	sslCAFileF     = flag.String("mysql.ssl-ca-file", "", "CA file to verify the certificate of ProxySQL with.")
+	sslCertFileF   = flag.String("mysql.ssl-cert-file", "", "Client certificate file to connect to ProxySQL with, together with -mysql.ssl-key-file.")
+	sslKeyFileF    = flag.String("mysql.ssl-key-file", "", "Client key file to connect to ProxySQL with, together with -mysql.ssl-cert-file.")
+	sslSkipVerifyF = flag.Bool("mysql.ssl-skip-verify", false, "Skip verifying the certificate and host name of ProxySQL when connecting with the -mysql.ssl-* files.")
+
 	logLevel = flag.String("log.level", "error", "Only log messages with the given severity or above. Valid levels: [debug, info, warn, error]")
 	logger   = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{})) //nolint:gochecknoglobals,exhaustruct
 )
@@ -54,7 +59,8 @@ func main() {
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "%s %s exports various ProxySQL metrics in Prometheus format.\n", os.Args[0], version.Version)
 		fmt.Fprintf(os.Stderr, "It uses DATA_SOURCE_NAME environment variable with following format: https://github.com/go-sql-driver/mysql#dsn-data-source-name\n")
-		fmt.Fprintf(os.Stderr, "Default value is %q.\n\n", defaultDataSource)
+		fmt.Fprintf(os.Stderr, "Default value is %q.\n", defaultDataSource)
+		fmt.Fprintf(os.Stderr, "With any of the -mysql.ssl-*-file flags, it connects with tls=custom, built from those files.\n\n")
 		fmt.Fprintf(os.Stderr, "Usage: %s [flags]\n\n", os.Args[0])
 		fmt.Fprintf(os.Stderr, "Flags:\n")
 		flag.PrintDefaults()
@@ -81,6 +87,17 @@ func main() {
 	dsn := os.Getenv("DATA_SOURCE_NAME")
 	if dsn == "" {
 		dsn = defaultDataSource
+	}
+
+	dsn, err := dsnWithTLSFiles(dsn, tlsFiles{
+		caFile:     *sslCAFileF,
+		certFile:   *sslCertFileF,
+		keyFile:    *sslKeyFileF,
+		skipVerify: *sslSkipVerifyF,
+	})
+	if err != nil {
+		logger.Error(fmt.Sprintf("failed to set up TLS for the connection to ProxySQL: %s", err))
+		os.Exit(1)
 	}
 
 	logger.Info(fmt.Sprintf("Starting %s %s for %s", program, version.Version, dsn))
