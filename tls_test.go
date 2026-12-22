@@ -77,7 +77,7 @@ func writeTestCertificates(t *testing.T) (string, string, string) {
 		write("client-key.pem", "EC PRIVATE KEY", clientKeyDER)
 }
 
-func TestDSNWithTLSFiles(t *testing.T) {
+func TestDSNWithTLSFiles(t *testing.T) { //nolint:funlen
 	const dsn = "stats:stats@tcp(127.0.0.1:6032)/?tls=true"
 	caFile, certFile, keyFile := writeTestCertificates(t)
 

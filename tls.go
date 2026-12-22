@@ -115,6 +115,7 @@ func withoutTLSParam(dsn string) string {
 	}
 
 	question += slash + 1
+
 	kept := make([]string, 0, strings.Count(dsn[question:], "&")+1)
 	for _, param := range strings.Split(dsn[question+1:], "&") {
 		key, _, _ := strings.Cut(param, "=")
