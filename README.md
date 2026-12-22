@@ -54,7 +54,7 @@ Note, using `stats` user requires ProxySQL 1.2.4 or higher. Otherwise, use `admi
 
 ### TLS Flags
 
-To connect to ProxySQL with your own CA, client certificate or key, pass their files. With any of the files, the exporter connects with `tls=custom`, which it builds from them, whatever `tls` the data source name sets.
+To connect to ProxySQL with your own CA, client certificate or key, pass their files. With any of these flags, the exporter connects with `tls=custom`, which it builds from them, whatever `tls` the data source name sets, and never falls back to an unencrypted connection.
 
 | Name                    | Description                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------- |

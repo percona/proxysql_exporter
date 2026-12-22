@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/go-sql-driver/mysql"
 )
@@ -36,9 +37,9 @@ type tlsFiles struct {
 	skipVerify bool
 }
 
-// given reports whether any of the files is set.
+// given reports whether any of the files, or skipping verification, is set.
 func (f tlsFiles) given() bool {
-	return f.caFile != "" || f.certFile != "" || f.keyFile != ""
+	return f.caFile != "" || f.certFile != "" || f.keyFile != "" || f.skipVerify
 }
 
 // config returns the TLS configuration built from the files.
@@ -75,8 +76,8 @@ func (f tlsFiles) config() (*tls.Config, error) {
 	return cfg, nil
 }
 
-// dsnWithTLSFiles registers the TLS configuration built from the files and returns the DSN that selects it,
-// or returns the DSN unchanged when no file is given.
+// dsnWithTLSFiles registers the TLS configuration built from the files and returns the DSN that selects it
+// instead of its own tls setting, or returns the DSN unchanged when nothing is given.
 func dsnWithTLSFiles(dsn string, files tlsFiles) (string, error) {
 	if !files.given() {
 		return dsn, nil
@@ -92,12 +93,39 @@ func dsnWithTLSFiles(dsn string, files tlsFiles) (string, error) {
 		return "", fmt.Errorf("failed to register the TLS configuration: %w", err)
 	}
 
-	cfg, err := mysql.ParseDSN(dsn)
+	// The driver rejects a tls value it doesn't know before the setting could be replaced.
+	cfg, err := mysql.ParseDSN(withoutTLSParam(dsn))
 	if err != nil {
 		return "", fmt.Errorf("failed to parse DATA_SOURCE_NAME: %w", err)
 	}
 
 	cfg.TLSConfig = customTLSConfig
+	cfg.AllowFallbackToPlaintext = false
 
 	return cfg.FormatDSN(), nil
+}
+
+// withoutTLSParam returns the DSN without its tls parameter, finding the parameters as the driver does:
+// after the first "?" that follows the last "/".
+func withoutTLSParam(dsn string) string {
+	slash := strings.LastIndex(dsn, "/")
+	question := strings.Index(dsn[slash+1:], "?")
+	if question < 0 {
+		return dsn
+	}
+
+	question += slash + 1
+	kept := make([]string, 0, strings.Count(dsn[question:], "&")+1)
+	for _, param := range strings.Split(dsn[question+1:], "&") {
+		key, _, _ := strings.Cut(param, "=")
+		if key != "tls" {
+			kept = append(kept, param)
+		}
+	}
+
+	if len(kept) == 0 {
+		return dsn[:question]
+	}
+
+	return dsn[:question+1] + strings.Join(kept, "&")
 }

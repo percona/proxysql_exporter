@@ -81,10 +81,37 @@ func TestDSNWithTLSFiles(t *testing.T) {
 	const dsn = "stats:stats@tcp(127.0.0.1:6032)/?tls=true"
 	caFile, certFile, keyFile := writeTestCertificates(t)
 
-	t.Run("keeps the DSN without files", func(t *testing.T) {
-		actual, err := dsnWithTLSFiles(dsn, tlsFiles{skipVerify: true})
+	t.Run("keeps the DSN without TLS flags", func(t *testing.T) {
+		actual, err := dsnWithTLSFiles(dsn, tlsFiles{})
 		require.NoError(t, err)
 		assert.Equal(t, dsn, actual)
+	})
+
+	t.Run("skips verification without files", func(t *testing.T) {
+		actual, err := dsnWithTLSFiles("stats:stats@tcp(127.0.0.1:6032)/", tlsFiles{skipVerify: true})
+		require.NoError(t, err)
+		assert.Equal(t, "stats:stats@tcp(127.0.0.1:6032)/?tls=custom", actual)
+
+		cfg, err := mysql.ParseDSN(actual)
+		require.NoError(t, err)
+		require.NotNil(t, cfg.TLS)
+		assert.True(t, cfg.TLS.InsecureSkipVerify)
+	})
+
+	t.Run("replaces a tls setting the driver doesn't know and keeps the other parameters", func(t *testing.T) {
+		actual, err := dsnWithTLSFiles("stats:p?ss/w&rd@tcp(127.0.0.1:6032)/?timeout=2s&tls=unregistered", tlsFiles{caFile: caFile})
+		require.NoError(t, err)
+		assert.Equal(t, "stats:p?ss/w&rd@tcp(127.0.0.1:6032)/?timeout=2s&tls=custom", actual)
+	})
+
+	t.Run("never falls back to plaintext", func(t *testing.T) {
+		actual, err := dsnWithTLSFiles("stats:stats@tcp(127.0.0.1:6032)/?tls=preferred", tlsFiles{caFile: caFile})
+		require.NoError(t, err)
+
+		cfg, err := mysql.ParseDSN(actual)
+		require.NoError(t, err)
+		assert.Equal(t, "custom", cfg.TLSConfig)
+		assert.False(t, cfg.AllowFallbackToPlaintext)
 	})
 
 	t.Run("connects with the files", func(t *testing.T) {

@@ -63,7 +63,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "%s %s exports various ProxySQL metrics in Prometheus format.\n", os.Args[0], version.Version)
 		fmt.Fprintf(os.Stderr, "It uses DATA_SOURCE_NAME environment variable with following format: https://github.com/go-sql-driver/mysql#dsn-data-source-name\n")
 		fmt.Fprintf(os.Stderr, "Default value is %q.\n", defaultDataSource)
-		fmt.Fprintf(os.Stderr, "With any of the -mysql.ssl-*-file flags, it connects with tls=custom, built from those files.\n\n")
+		fmt.Fprintf(os.Stderr, "With any of the -mysql.ssl-* flags, it connects with tls=custom, built from them.\n\n")
 		fmt.Fprintf(os.Stderr, "Usage: %s [flags]\n\n", os.Args[0])
 		fmt.Fprintf(os.Stderr, "Flags:\n")
 		flag.PrintDefaults()
